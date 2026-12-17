@@ -6,9 +6,19 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 
+import logging
+
+from app.core.exceptions import register_exception_handlers
+
+
 app = FastAPI(title="Smart Delivery Management System")
 
 @app.get("/health")
 def health(db: Annotated[Session, Depends(get_db)]):
     db.execute(text("SELECT 1"))
     return {"status": "ok"}
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+register_exception_handlers(app)
