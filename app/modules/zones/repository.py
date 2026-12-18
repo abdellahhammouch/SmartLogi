@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modules.zones.models import Zone
@@ -29,3 +29,6 @@ class ZoneRepository:
     def delete(self, zone: Zone) -> None:
         self.db.delete(zone)
         self.db.flush()
+
+    def count(self) -> int:
+        return self.db.scalar(select(func.count()).select_from(Zone)) or 0
