@@ -7,6 +7,8 @@ from app.modules.zones import mapper
 from app.modules.zones.models import Zone
 from app.modules.zones.repository import ZoneRepository
 from app.modules.zones.schemas import ZoneCreate, ZoneUpdate
+from collections.abc import Sequence
+from app.core.pagination import PageParams
 
 logger = logging.getLogger(__name__)
 
@@ -46,3 +48,7 @@ class ZoneService:
     def _check_code_postal_free(self, code_postal: str) -> None:
         if self.repository.get_by_code_postal(code_postal):
             raise ConflictError(f"Le code postal {code_postal} existe déjà")
+
+    def get_page(self, params: PageParams) -> tuple[Sequence[Zone], int]:
+        zones = self.repository.get_all(params.offset, params.size)
+        return zones, self.repository.count()
