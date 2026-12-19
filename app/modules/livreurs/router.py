@@ -1,0 +1,52 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.pagination import Page, PageParams, page_params
+from app.core.security import require_api_key
+from app.modules.livreurs import mapper
+from app.modules.livreurs.schemas import LivreurCreate, LivreurResponse, LivreurUpdate
+from app.modules.livreurs.service import LivreurService
+
+router = APIRouter(prefix="/livreurs", tags=["Livreurs"], dependencies=[Depends(require_api_key)])
+
+
+def get_livreur_service(db: Annotated[Session, Depends(get_db)]) -> LivreurService:
+    return LivreurService(db)
+
+
+ServiceDep = Annotated[LivreurService, Depends(get_livreur_service)]
+
+
+@router.post("", status_code=status.HTTP_201_CREATED)
+def create_livreur(data: LivreurCreate, service: ServiceDep) -> LivreurResponse:
+    return mapper.to_response(service.create(data))
+
+
+@router.get("")
+def list_livreurs(
+    service: ServiceDep,
+    params: Annotated[PageParams, Depends(page_params)],
+    q: Annotated[str | None, Query(max_length=100)] = None,
+    id_zone: int | None = None,
+) -> Page[LivreurResponse]:
+    livreurs, total = service.get_page(params, q, id_zone)
+    items = [mapper.to_response(livreur) for livreur in livreurs]
+    return Page[LivreurResponse](items=items, total=total, page=params.page, size=params.size)
+
+
+@router.get("/{livreur_id}")
+def get_livreur(livreur_id: int, service: ServiceDep) -> LivreurResponse:
+    return mapper.to_response(service.get(livreur_id))
+
+
+@router.patch("/{livreur_id}")
+def update_livreur(livreur_id: int, data: LivreurUpdate, service: ServiceDep) -> LivreurResponse:
+    return mapper.to_response(service.update(livreur_id, data))
+
+
+@router.delete("/{livreur_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_livreur(livreur_id: int, service: ServiceDep) -> None:
+    service.delete(livreur_id)
