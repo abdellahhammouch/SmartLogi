@@ -5,6 +5,10 @@ from sqlalchemy import pool
 
 from alembic import context
 from app.modules.zones.models import Zone
+from app.modules.livreurs.models import Livreur
+from app.modules.clients.models import ClientExpediteur
+from app.modules.destinataires.models import Destinataire
+from app.modules.colis.models import Colis, HistoriqueLivraison
 from app.core.config import settings
 from app.core.database import Base
 # this is the Alembic Config object, which provides
