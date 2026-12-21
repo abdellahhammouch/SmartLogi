@@ -22,6 +22,8 @@ class ConflictError(AppError):
 class BusinessRuleError(AppError):
     status_code = 422
 
+class ExternalServiceError(AppError):
+    status_code = 503
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
