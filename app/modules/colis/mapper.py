@@ -1,16 +1,20 @@
-from collections.abc import Sequence
+from datetime import datetime
 
 from app.modules.colis.models import Colis, HistoriqueLivraison
 from app.modules.colis.schemas import (
-    ColisCreate, ColisResponse, ColisUpdate, EtapeSuivi, HistoriqueResponse, SuiviResponse,
+    ColisCreate,
+    ColisResponse,
+    ColisUpdate,
+    HistoriqueResponse,
+    StatutPublicResponse,
 )
 
 
-def to_model(data: ColisCreate) -> Colis:
+def to_model(data: ColisCreate, id_client_expediteur: int) -> Colis:
     return Colis(
         description=data.description, poids=data.poids, priorite=data.priorite,
         ville_destination=data.ville_destination,
-        id_client_expediteur=data.id_client_expediteur,
+        id_client_expediteur=id_client_expediteur,
         id_destinataire=data.id_destinataire, id_zone=data.id_zone,
     )
 
@@ -31,11 +35,11 @@ def to_historique(h: HistoriqueLivraison) -> HistoriqueResponse:
     )
 
 
-def to_suivi(colis: Colis, historique: Sequence[HistoriqueLivraison]) -> SuiviResponse:
-    etapes = [EtapeSuivi(statut=h.statut, date_changement=h.date_changement) for h in historique]
-    return SuiviResponse(
-        numero_suivi=colis.numero_suivi, statut=colis.statut,
-        ville_destination=colis.ville_destination, historique=etapes,
+def to_statut_public(colis: Colis, derniere_mise_a_jour: datetime) -> StatutPublicResponse:
+    return StatutPublicResponse(
+        statut=colis.statut,
+        derniere_mise_a_jour=derniere_mise_a_jour,
+        ville_destination=colis.ville_destination,
     )
 
 
