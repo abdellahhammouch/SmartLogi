@@ -14,7 +14,7 @@ class ColisCreate(SchemaEntree):
     poids: float = Field(gt=0, le=1000)
     priorite: PrioriteColis = PrioriteColis.NORMALE
     ville_destination: str = Field(min_length=2, max_length=100)
-    id_client_expediteur: int
+    id_client_expediteur: int | None = None
     id_destinataire: int
     id_zone: int
 
@@ -60,13 +60,7 @@ class HistoriqueResponse(BaseModel):
     commentaire: str | None
 
 
-class EtapeSuivi(BaseModel):
+class StatutPublicResponse(BaseModel):
     statut: StatutColis
-    date_changement: datetime
-
-
-class SuiviResponse(BaseModel):
-    numero_suivi: str
-    statut: StatutColis
+    derniere_mise_a_jour: datetime
     ville_destination: str
-    historique: list[EtapeSuivi]
