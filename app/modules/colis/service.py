@@ -1,10 +1,15 @@
 import logging
+import re
+from dataclasses import replace
 from collections.abc import Sequence
+from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import BusinessRuleError, ConflictError, NotFoundError
+from app.core.exceptions import BusinessRuleError, ConflictError, ForbiddenError, NotFoundError
 from app.modules.clients.service import ClientService
+from app.modules.auth.models import Utilisateur
+from app.modules.auth.roles import RoleUtilisateur
 from app.modules.colis import mapper
 from app.modules.colis.models import Colis, HistoriqueLivraison
 from app.modules.colis.repository import ColisRepository
@@ -35,15 +40,33 @@ class ColisService:
             raise NotFoundError(f"Colis {colis_id} introuvable")
         return colis
 
-    def get_historique(self, colis_id: int) -> Sequence[HistoriqueLivraison]:
-        self.get(colis_id)
+    def get_accessible(self, colis_id: int, user: Utilisateur) -> Colis:
+        colis = self.get(colis_id)
+        if user.role == RoleUtilisateur.LIVREUR:
+            autorise = user.id_livreur is not None and colis.id_livreur == user.id_livreur
+        elif user.role == RoleUtilisateur.CLIENT_EXPEDITEUR:
+            autorise = (
+                user.id_client_expediteur is not None
+                and colis.id_client_expediteur == user.id_client_expediteur
+            )
+        else:
+            autorise = True
+        if not autorise:
+            raise ForbiddenError("Ce colis ne vous est pas accessible")
+        return colis
+
+    def get_historique(
+        self, colis_id: int, user: Utilisateur
+    ) -> Sequence[HistoriqueLivraison]:
+        self.get_accessible(colis_id, user)
         return self.repository.get_historique(colis_id)
 
-    def create(self, data: ColisCreate) -> Colis:
-        self.clients.get(data.id_client_expediteur)
-        self.destinataires.get(data.id_destinataire)
+    def create(self, data: ColisCreate, user: Utilisateur) -> Colis:
+        client_id = self._resolve_client_id(data, user)
+        self.clients.get(client_id)
+        self.destinataires.get_for_user(data.id_destinataire, user)
         self.zones.get(data.id_zone)
-        colis = self.repository.add(mapper.to_model(data))
+        colis = self.repository.add(mapper.to_model(data, client_id))
         self.repository.add_historique(colis.id, StatutColis.CREE, "Colis créé")
         self.db.commit()
         logger.info("Colis créé : id=%s numero=%s", colis.id, colis.numero_suivi)
@@ -75,8 +98,10 @@ class ColisService:
         logger.info("Colis %s affecté au livreur %s", colis_id, livreur.id)
         return colis
 
-    def change_status(self, colis_id: int, data: ChangementStatut) -> Colis:
-        colis = self.get(colis_id)
+    def change_status(
+        self, colis_id: int, data: ChangementStatut, user: Utilisateur
+    ) -> Colis:
+        colis = self.get_accessible(colis_id, user)
         if not transition_valide(colis.statut, data.statut):
             raise ConflictError(
                 f"Transition interdite : {colis.statut.value} -> {data.statut.value}"
@@ -103,13 +128,38 @@ class ColisService:
             raise ConflictError("Un colis livré ne peut plus être modifié")
 
     def get_page(
-            self, params: PageParams, filters: ColisFilters
-        ) -> tuple[Sequence[Colis], int]:
+        self, params: PageParams, filters: ColisFilters, user: Utilisateur
+    ) -> tuple[Sequence[Colis], int]:
+        filters = self._scope_filters(filters, user)
         items = self.repository.search(filters, params.offset, params.size)
         return items, self.repository.count(filters)
 
-    def get_suivi(self, numero_suivi: str) -> tuple[Colis, Sequence[HistoriqueLivraison]]:
-        colis = self.repository.get_by_numero_suivi(numero_suivi.strip().upper())
+    def _scope_filters(self, filters: ColisFilters, user: Utilisateur) -> ColisFilters:
+        if user.role == RoleUtilisateur.LIVREUR:
+            return replace(filters, id_livreur=user.id_livreur)
+        if user.role == RoleUtilisateur.CLIENT_EXPEDITEUR:
+            return replace(filters, id_client_expediteur=user.id_client_expediteur)
+        return filters
+
+    def _resolve_client_id(self, data: ColisCreate, user: Utilisateur) -> int:
+        if user.role == RoleUtilisateur.CLIENT_EXPEDITEUR:
+            if user.id_client_expediteur is None or data.id_client_expediteur not in (
+                None, user.id_client_expediteur
+            ):
+                raise ForbiddenError("Vous ne pouvez créer un colis que pour vous-même")
+            return user.id_client_expediteur
+        if data.id_client_expediteur is None:
+            raise BusinessRuleError("id_client_expediteur est obligatoire")
+        return data.id_client_expediteur
+
+    def get_statut_public(self, identifiant: str) -> tuple[Colis, datetime]:
+        identifiant = identifiant.strip()
+        if re.fullmatch(r"[0-9]{1,9}", identifiant):
+            colis = self.repository.get_by_id(int(identifiant))
+        else:
+            colis = self.repository.get_by_numero_suivi(identifiant.upper())
         if colis is None:
-            raise NotFoundError("Numéro de suivi introuvable")
-        return colis, self.repository.get_historique(colis.id)
+            raise NotFoundError("Colis introuvable")
+        historique = self.repository.get_historique(colis.id)
+        derniere_mise_a_jour = historique[-1].date_changement if historique else colis.date_creation
+        return colis, derniere_mise_a_jour
