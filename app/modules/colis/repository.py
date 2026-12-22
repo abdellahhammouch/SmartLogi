@@ -40,6 +40,17 @@ class ColisRepository:
     def get_by_numero_suivi(self, numero_suivi: str) -> Colis | None:
         return self.db.scalar(select(Colis).where(Colis.numero_suivi == numero_suivi))
 
+    def exists_for_client_and_destinataire(self, client_id: int, destinataire_id: int) -> bool:
+        stmt = (
+            select(Colis.id)
+            .where(
+                Colis.id_client_expediteur == client_id,
+                Colis.id_destinataire == destinataire_id,
+            )
+            .limit(1)
+        )
+        return self.db.scalar(stmt) is not None
+
     def delete(self, colis: Colis) -> None:
         self.db.delete(colis)
         self.db.flush()
