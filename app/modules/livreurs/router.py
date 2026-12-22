@@ -5,12 +5,15 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.pagination import Page, PageParams, page_params
-from app.core.security import require_api_key
+from app.modules.auth.dependencies import gestionnaire_only
+from app.modules.auth import mapper as auth_mapper
+from app.modules.auth.schemas import CompteLivreurCreate, UtilisateurResponse
+from app.modules.auth.service import AuthService
 from app.modules.livreurs import mapper
 from app.modules.livreurs.schemas import LivreurCreate, LivreurResponse, LivreurUpdate
 from app.modules.livreurs.service import LivreurService
 
-router = APIRouter(prefix="/livreurs", tags=["Livreurs"], dependencies=[Depends(require_api_key)])
+router = APIRouter(prefix="/livreurs", tags=["Livreurs"], dependencies=[gestionnaire_only])
 
 
 def get_livreur_service(db: Annotated[Session, Depends(get_db)]) -> LivreurService:
@@ -18,6 +21,10 @@ def get_livreur_service(db: Annotated[Session, Depends(get_db)]) -> LivreurServi
 
 
 ServiceDep = Annotated[LivreurService, Depends(get_livreur_service)]
+
+
+def get_auth_service(db: Annotated[Session, Depends(get_db)]) -> AuthService:
+    return AuthService(db)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -50,3 +57,16 @@ def update_livreur(livreur_id: int, data: LivreurUpdate, service: ServiceDep) ->
 @router.delete("/{livreur_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_livreur(livreur_id: int, service: ServiceDep) -> None:
     service.delete(livreur_id)
+
+
+@router.post(
+    "/{livreur_id}/compte",
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[gestionnaire_only],
+)
+def create_livreur_account(
+    livreur_id: int,
+    data: CompteLivreurCreate,
+    auth: Annotated[AuthService, Depends(get_auth_service)],
+) -> UtilisateurResponse:
+    return auth_mapper.to_response(auth.create_livreur_account(livreur_id, data))
