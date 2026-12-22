@@ -5,12 +5,12 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.pagination import Page, PageParams, page_params
-from app.core.security import require_api_key
+from app.modules.auth.dependencies import gestionnaire_only
 from app.modules.clients import mapper
 from app.modules.clients.schemas import ClientCreate, ClientResponse, ClientUpdate
 from app.modules.clients.service import ClientService
 
-router = APIRouter(prefix="/clients", tags=["Clients"], dependencies=[Depends(require_api_key)])
+router = APIRouter(prefix="/clients", tags=["Clients"], dependencies=[gestionnaire_only])
 
 
 def get_client_service(db: Annotated[Session, Depends(get_db)]) -> ClientService:
