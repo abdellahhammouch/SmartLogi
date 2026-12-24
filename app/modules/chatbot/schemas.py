@@ -13,7 +13,7 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
-    message: str = Field(min_length=1, max_length=1000)
+    message: str = Field(min_length=1, max_length=1000, examples=["Comment suivre mon colis ?"])
     historique: list[ChatMessage] = Field(default_factory=list, max_length=10)
 
 
