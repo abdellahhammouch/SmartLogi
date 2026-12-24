@@ -179,6 +179,7 @@ Branche de travail : `chore/quality-fixes`. Cette passe applique les décisions 
 | `mypy app` | Réussi, 64 fichiers. | Réussi, 66 fichiers. |
 | `bandit -r app` | 0 problème lors de la première passe. | Réussi sans problème signalé après suppression du faux positif sur l’exemple de mot de passe OpenAPI (B105); Bandit émet des avertissements sur les annotations `nosec` de ce fichier. |
 | `pip-audit -r requirements.txt` | Aucune vulnérabilité trouvée lors de la première passe. | Non vérifié pour la seconde passe : l’accès à la cache/temp Windows a été refusé et la connexion au proxy PyPI a échoué. |
+| Environnement virtuel neuf | Non effectué à la première passe. | Réussi : installation des dépendances runtime, import de `app.main` avec variables factices, `alembic heads`, installation des dépendances de développement, puis suite complète (171 tests). |
 | `pytest` avec couverture | 151 tests; couverture totale 98,96 %. | 171 tests réussis, 2 avertissements; couverture totale 98,96 %. Services : auth 97 %, chatbot 100 %, clients 100 %, colis 99 %, destinataires 100 %, livreurs 100 %, zones 98 %, service partagé 100 %. |
 | `alembic check` | Aucune opération à générer. | Réussi : aucune opération de migration détectée. |
 | `docker compose config --quiet` | Réussi à la première passe. | Réussi. |
