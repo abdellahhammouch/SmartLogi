@@ -148,3 +148,56 @@ OpenAPI expose les réponses nominales et `422`; les `401`, `403`, `404`, `409` 
 - Les contrôles HTTP de valeurs extrêmes n’ont pas été exécutés contre PostgreSQL; ce risque reste « non vérifié ».
 - L’audit n’a pas modifié les schémas, migrations, routes, méthodes HTTP, codes HTTP ni messages d’erreur.
 - Aucun README n’a été modifié.
+
+## Seconde passe
+
+Branche de travail : `chore/quality-fixes`. Cette passe applique les décisions autorisées pour Q-01 à Q-07 et Q-09. Aucune migration, aucun schéma de base et aucun `docker-compose.yml` n’ont été modifiés. Les points explicitement interdits restent inchangés.
+
+### Statut des constats
+
+| ID | Statut | Résultat |
+|---|---|---|
+| Q-01 | Corrigé | Route `/health` retirée; test OpenAPI vérifie les quatre routes publiques et exige OAuth2 pour toute autre opération. |
+| Q-02 | Documenté | Le commentaire de `.env.example` restreint les caractères recommandés pour `POSTGRES_PASSWORD`; construction Compose de `DATABASE_URL` inchangée comme demandé. |
+| Q-03 | Corrigé | Alias d’identifiants bornés appliqués aux paramètres de routes, requêtes et corps; pagination `page` plafonnée à 100 000; cas extrêmes couverts par les tests d’intégration. |
+| Q-04 | Corrigé | `IntegrityError` journalisée sans texte SQL ni valeurs; test vérifie la contrainte présente et la donnée absente. |
+| Q-05 | Corrigé | Métadonnées et réponses OpenAPI françaises ajoutées aux opérations, avec exemples de création et test de génération. |
+| Q-06 | Corrigé | Dépendances runtime séparées de `requirements-dev.txt`; Dockerfile conserve l’installation des seules dépendances runtime. |
+| Q-07 | Corrigé | `env_ignore_empty=True`, test de valeur par défaut pour `LLM_MODEL` vide et exemple `LLM_MODEL=smartlogi`. |
+| Q-08 | Non traité volontairement | `poids` reste un `float`; aucune migration ou modification de schéma autorisée. |
+| Q-09 | Corrigé | `/health` retirée; aucun healthcheck API ajouté. |
+| Q-10 | Non traité volontairement | Pas de limitation de débit ajoutée. |
+| Q-11 | Documenté | Le risque d’injection de prompt reste celui décrit dans le constat initial; pas de changement du chatbot autorisé. |
+| Q-12 | Non traité volontairement | Aucun handler générique d’exception ajouté. |
+
+### Vérifications seconde passe
+
+| Vérification | Avant cette passe | Après cette passe |
+|---|---|---|
+| `ruff check .` | Les migrations signalaient 51 constats hérités; sources/tests passaient. | Réussi; `alembic/versions` exclu par configuration, sans modification de migration. |
+| `ruff format --check .` | 8 fichiers de migration étaient signalés; sources/tests passaient. | Réussi, 90 fichiers déjà formatés. |
+| `mypy app` | Réussi, 64 fichiers. | Réussi, 66 fichiers. |
+| `bandit -r app` | 0 problème lors de la première passe. | Réussi sans problème signalé après suppression du faux positif sur l’exemple de mot de passe OpenAPI (B105); Bandit émet des avertissements sur les annotations `nosec` de ce fichier. |
+| `pip-audit -r requirements.txt` | Aucune vulnérabilité trouvée lors de la première passe. | Non vérifié pour la seconde passe : l’accès à la cache/temp Windows a été refusé et la connexion au proxy PyPI a échoué. |
+| `pytest` avec couverture | 151 tests; couverture totale 98,96 %. | 171 tests réussis, 2 avertissements; couverture totale 98,96 %. Services : auth 97 %, chatbot 100 %, clients 100 %, colis 99 %, destinataires 100 %, livreurs 100 %, zones 98 %, service partagé 100 %. |
+| `alembic check` | Aucune opération à générer. | Réussi : aucune opération de migration détectée. |
+| `docker compose config --quiet` | Réussi à la première passe. | Réussi. |
+| `docker compose build` | Non exécuté à la première passe. | Non vérifié : le daemon Docker a refusé l’accès au pipe `dockerDesktopLinuxEngine`. |
+
+### OpenAPI
+
+Le document OpenAPI contient **34 opérations**, alors que la cible indiquée dans la mission est **35**. Après suppression de `/health`, les quatre opérations publiques sont :
+
+- `POST /auth/register`
+- `POST /auth/login`
+- `GET /public/colis/{identifiant}/statut`
+- `POST /chatbot/messages`
+
+L’opération manquante par rapport au nombre attendu n’a pas été inventée : aucun routeur existant ne justifie l’ajout d’une route supplémentaire.
+
+### Nouveaux constats découverts
+
+- L’inventaire de routes du dépôt et le schéma OpenAPI généré comptent 34 opérations, pas 35 comme annoncé dans la mission.
+- Le fichier `tests/unit/test_services_simples.py` n’était pas vide : il contenait une copie de code de service sans test. Il a été supprimé conformément à la consigne explicite de suppression.
+- L’exécution finale pytest conserve les avertissements déjà observés : dépréciation Starlette/httpx et impossibilité d’écrire `.pytest_cache` dans l’environnement.
+- L’exécution locale de `pip-audit` et le build Docker sont bloqués par les permissions réseau/système de cette session; leurs résultats finaux sont donc non vérifiés.
