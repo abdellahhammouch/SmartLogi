@@ -12,7 +12,8 @@ from app.modules.auth.router import router as auth_router
 from app.modules.auth.service import AuthService
 from app.modules.chatbot.router import router as chatbot_router
 from app.modules.clients.router import router as clients_router
-from app.modules.colis.router import public_router, router as colis_router
+from app.modules.colis.router import public_router
+from app.modules.colis.router import router as colis_router
 from app.modules.destinataires.router import router as destinataires_router
 from app.modules.livreurs.router import router as livreurs_router
 from app.modules.zones.router import router as zones_router

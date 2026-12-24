@@ -45,7 +45,13 @@ def colis_filters(
     order: SortOrder = SortOrder.DESC,
 ) -> ColisFilters:
     return ColisFilters(
-        q=q, statut=statut, priorite=priorite, id_zone=id_zone, ville=ville,
-        id_livreur=id_livreur, id_client_expediteur=id_client_expediteur,
-        sort_by=sort_by, order=order,
+        q=q,
+        statut=statut,
+        priorite=priorite,
+        id_zone=id_zone,
+        ville=ville,
+        id_livreur=id_livreur,
+        id_client_expediteur=id_client_expediteur,
+        sort_by=sort_by,
+        order=order,
     )

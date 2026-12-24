@@ -1,14 +1,14 @@
 import logging
+from collections.abc import Sequence
 
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError, NotFoundError
+from app.core.pagination import PageParams
 from app.modules.zones import mapper
 from app.modules.zones.models import Zone
 from app.modules.zones.repository import ZoneRepository
 from app.modules.zones.schemas import ZoneCreate, ZoneUpdate
-from collections.abc import Sequence
-from app.core.pagination import PageParams
 
 logger = logging.getLogger(__name__)
 

@@ -42,6 +42,7 @@ def service(db):
 
 # --- inscription ---
 
+
 def test_inscription_cree_le_profil_et_le_compte(service, db):
     utilisateur = service.register(RegisterRequest(**PERSONNE, password=MOT_DE_PASSE))
     assert utilisateur.role == RoleUtilisateur.CLIENT_EXPEDITEUR
@@ -67,9 +68,11 @@ def test_inscription_refusee_si_le_profil_client_existe(service):
 
 # --- connexion ---
 
+
 def test_connexion_reussie(service):
     utilisateur = un_utilisateur(
-        RoleUtilisateur.LIVREUR, id=12, mot_de_passe_hash=HASH, id_livreur=1)
+        RoleUtilisateur.LIVREUR, id=12, mot_de_passe_hash=HASH, id_livreur=1
+    )
     service.repository.get_by_email.return_value = utilisateur
     token = service.login("  Sara@Test.ma ", MOT_DE_PASSE)
     service.repository.get_by_email.assert_called_once_with("sara@test.ma")
@@ -80,7 +83,8 @@ def test_connexion_reussie(service):
 
 def test_connexion_avec_un_mauvais_mot_de_passe(service):
     service.repository.get_by_email.return_value = un_utilisateur(
-        RoleUtilisateur.GESTIONNAIRE, mot_de_passe_hash=HASH)
+        RoleUtilisateur.GESTIONNAIRE, mot_de_passe_hash=HASH
+    )
     with pytest.raises(AuthenticationError):
         service.login("compte@test.ma", "mauvais-mot-de-passe")
 
@@ -92,12 +96,14 @@ def test_connexion_avec_un_email_inconnu(service):
 
 def test_connexion_d_un_compte_desactive(service):
     service.repository.get_by_email.return_value = un_utilisateur(
-        RoleUtilisateur.GESTIONNAIRE, mot_de_passe_hash=HASH, actif=False)
+        RoleUtilisateur.GESTIONNAIRE, mot_de_passe_hash=HASH, actif=False
+    )
     with pytest.raises(AuthenticationError):
         service.login("compte@test.ma", MOT_DE_PASSE)
 
 
 # --- premier gestionnaire ---
+
 
 def configurer(monkeypatch, email="gestionnaire@test.ma", mot_de_passe=MOT_DE_PASSE):
     monkeypatch.setattr(settings, "first_gestionnaire_email", email)

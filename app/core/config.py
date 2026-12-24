@@ -18,4 +18,4 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 30
 
 
-settings = Settings()
+settings = Settings()  # type: ignore[call-arg]  # Values are loaded from environment settings.

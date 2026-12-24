@@ -1,26 +1,25 @@
 import logging
 import re
-from dataclasses import replace
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
 
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import BusinessRuleError, ConflictError, ForbiddenError, NotFoundError
-from app.modules.clients.service import ClientService
+from app.core.pagination import PageParams
 from app.modules.auth.models import Utilisateur
 from app.modules.auth.roles import RoleUtilisateur
+from app.modules.clients.service import ClientService
 from app.modules.colis import mapper
 from app.modules.colis.models import Colis, HistoriqueLivraison
+from app.modules.colis.recherche import ColisFilters
 from app.modules.colis.repository import ColisRepository
 from app.modules.colis.schemas import Affectation, ChangementStatut, ColisCreate, ColisUpdate
 from app.modules.colis.statuts import StatutColis, transition_valide
 from app.modules.destinataires.service import DestinataireService
 from app.modules.livreurs.service import LivreurService
 from app.modules.zones.service import ZoneService
-from app.core.pagination import PageParams
-from app.modules.colis.recherche import ColisFilters
-
 
 logger = logging.getLogger(__name__)
 
@@ -55,9 +54,7 @@ class ColisService:
             raise ForbiddenError("Ce colis ne vous est pas accessible")
         return colis
 
-    def get_historique(
-        self, colis_id: int, user: Utilisateur
-    ) -> Sequence[HistoriqueLivraison]:
+    def get_historique(self, colis_id: int, user: Utilisateur) -> Sequence[HistoriqueLivraison]:
         self.get_accessible(colis_id, user)
         return self.repository.get_historique(colis_id)
 
@@ -98,9 +95,7 @@ class ColisService:
         logger.info("Colis %s affecté au livreur %s", colis_id, livreur.id)
         return colis
 
-    def change_status(
-        self, colis_id: int, data: ChangementStatut, user: Utilisateur
-    ) -> Colis:
+    def change_status(self, colis_id: int, data: ChangementStatut, user: Utilisateur) -> Colis:
         colis = self.get_accessible(colis_id, user)
         if not transition_valide(colis.statut, data.statut):
             raise ConflictError(
@@ -144,7 +139,8 @@ class ColisService:
     def _resolve_client_id(self, data: ColisCreate, user: Utilisateur) -> int:
         if user.role == RoleUtilisateur.CLIENT_EXPEDITEUR:
             if user.id_client_expediteur is None or data.id_client_expediteur not in (
-                None, user.id_client_expediteur
+                None,
+                user.id_client_expediteur,
             ):
                 raise ForbiddenError("Vous ne pouvez créer un colis que pour vous-même")
             return user.id_client_expediteur

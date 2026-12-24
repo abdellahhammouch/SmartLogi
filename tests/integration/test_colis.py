@@ -16,17 +16,28 @@ def test_creation_genere_historique(expediteur, creer_colis):
 
 def test_gestionnaire_doit_preciser_le_client(gestionnaire, destinataire, zone, id_expediteur):
     payload = {
-        "description": "Documents", "poids": 1, "ville_destination": "Rabat",
-        "id_destinataire": destinataire["id"], "id_zone": zone["id"]}
+        "description": "Documents",
+        "poids": 1,
+        "ville_destination": "Rabat",
+        "id_destinataire": destinataire["id"],
+        "id_zone": zone["id"],
+    }
     assert gestionnaire.post("/colis", json=payload).status_code == 422
     avec_client = payload | {"id_client_expediteur": id_expediteur}
     assert gestionnaire.post("/colis", json=avec_client).status_code == 201
 
 
 def test_destinataire_inconnu(expediteur, zone):
-    reponse = expediteur.post("/colis", json={
-        "description": "Documents", "poids": 1, "ville_destination": "Rabat",
-        "id_destinataire": 999, "id_zone": zone["id"]})
+    reponse = expediteur.post(
+        "/colis",
+        json={
+            "description": "Documents",
+            "poids": 1,
+            "ville_destination": "Rabat",
+            "id_destinataire": 999,
+            "id_zone": zone["id"],
+        },
+    )
     assert reponse.status_code == 404
 
 
@@ -36,9 +47,16 @@ def test_transition_interdite(gestionnaire, creer_colis):
 
 def test_affectation_livreur_autre_zone(gestionnaire, creer_colis):
     zone2 = gestionnaire.post("/zones", json={"nom": "Rabat", "code_postal": "10000"}).json()
-    livreur2 = gestionnaire.post("/livreurs", json={
-        "nom": "Fassi", "prenom": "Karim", "telephone": "0687654321",
-        "vehicule": "Moto", "id_zone": zone2["id"]}).json()
+    livreur2 = gestionnaire.post(
+        "/livreurs",
+        json={
+            "nom": "Fassi",
+            "prenom": "Karim",
+            "telephone": "0687654321",
+            "vehicule": "Moto",
+            "id_zone": zone2["id"],
+        },
+    ).json()
     assert affecter(gestionnaire, creer_colis()["id"], livreur2["id"]).status_code == 422
 
 
@@ -59,8 +77,15 @@ def test_cycle_de_vie_complet(gestionnaire, livreur_connecte, livreur, expediteu
     assert reponse.status_code == 200
     historique = expediteur.get(f"/colis/{colis_id}/historique").json()
     assert [h["statut"] for h in historique] == [
-        "cree", "collecte", "en_stock", "en_transit", "livre"]
-    assert gestionnaire.patch(f"/colis/{colis_id}", json={"description": "Autre"}).status_code == 409
+        "cree",
+        "collecte",
+        "en_stock",
+        "en_transit",
+        "livre",
+    ]
+    assert (
+        gestionnaire.patch(f"/colis/{colis_id}", json={"description": "Autre"}).status_code == 409
+    )
 
 
 def test_filtres_et_tri_par_priorite(gestionnaire, creer_colis):

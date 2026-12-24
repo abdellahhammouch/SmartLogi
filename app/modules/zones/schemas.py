@@ -13,6 +13,7 @@ class ZoneResponse(BaseModel):
     nom: str
     code_postal: str
 
+
 class ZoneUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 

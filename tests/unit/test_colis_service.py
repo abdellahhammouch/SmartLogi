@@ -17,11 +17,16 @@ from app.modules.livreurs.models import Livreur
 from app.modules.livreurs.service import LivreurService
 from app.modules.zones.service import ZoneService
 from tests.unit.helpers import (
-    DATE, compte_client, compte_gestionnaire, compte_livreur, un_colis,
+    DATE,
+    compte_client,
+    compte_gestionnaire,
+    compte_livreur,
+    un_colis,
 )
 
 CREATION = ColisCreate(
-    description="Documents", poids=2, ville_destination="Rabat", id_destinataire=1, id_zone=1)
+    description="Documents", poids=2, ville_destination="Rabat", id_destinataire=1, id_zone=1
+)
 
 
 @pytest.fixture
@@ -41,6 +46,7 @@ def trouve(service, colis):
 
 
 # --- création et historique ---
+
 
 def test_creation_ajoute_l_historique_et_valide(service, db):
     def attribuer_id(colis):
@@ -85,6 +91,7 @@ def test_colis_introuvable(service):
 
 # --- transitions de statut ---
 
+
 @pytest.mark.parametrize(
     ("actuel", "nouveau"),
     [(StatutColis.CREE, StatutColis.COLLECTE), (StatutColis.COLLECTE, StatutColis.EN_STOCK)],
@@ -119,13 +126,15 @@ def test_transit_exige_un_livreur(service):
     trouve(service, un_colis(statut=StatutColis.EN_STOCK, id_livreur=None))
     with pytest.raises(BusinessRuleError):
         service.change_status(
-            1, ChangementStatut(statut=StatutColis.EN_TRANSIT), compte_gestionnaire())
+            1, ChangementStatut(statut=StatutColis.EN_TRANSIT), compte_gestionnaire()
+        )
 
 
 def test_le_livreur_assigne_met_en_transit(service):
     trouve(service, un_colis(statut=StatutColis.EN_STOCK, id_livreur=3))
     resultat = service.change_status(
-        1, ChangementStatut(statut=StatutColis.EN_TRANSIT), compte_livreur(3))
+        1, ChangementStatut(statut=StatutColis.EN_TRANSIT), compte_livreur(3)
+    )
     assert resultat.statut == StatutColis.EN_TRANSIT
 
 
@@ -148,6 +157,7 @@ def test_livraison_avec_preuve(service, db):
 
 
 # --- affectation et modification ---
+
 
 def test_affectation_dans_la_meme_zone(service, db):
     colis = trouve(service, un_colis(id_zone=2))
@@ -184,6 +194,7 @@ def test_changement_de_zone_retire_le_livreur(service):
 
 
 # --- propriété des ressources ---
+
 
 @pytest.mark.parametrize(
     ("utilisateur", "autorise"),
@@ -234,10 +245,14 @@ def test_le_gestionnaire_garde_ses_filtres(service):
 
 # --- statut public ---
 
+
 def entree(identifiant: int, jour: int) -> HistoriqueLivraison:
     return HistoriqueLivraison(
-        id=identifiant, id_colis=1, statut=StatutColis.CREE,
-        date_changement=datetime(2026, 12, jour, 9, 0, tzinfo=UTC))
+        id=identifiant,
+        id_colis=1,
+        statut=StatutColis.CREE,
+        date_changement=datetime(2026, 12, jour, 9, 0, tzinfo=UTC),
+    )
 
 
 def test_statut_public_par_id(service):

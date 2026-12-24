@@ -7,8 +7,11 @@ from app.core.config import settings
 from app.modules.auth.models import Utilisateur
 
 INSCRIPTION = {
-    "nom": "Tazi", "prenom": "Sara", "email": "sara.tazi@test.ma",
-    "telephone": "0661000001", "adresse": "12 rue Hassan II, Casablanca",
+    "nom": "Tazi",
+    "prenom": "Sara",
+    "email": "sara.tazi@test.ma",
+    "telephone": "0661000001",
+    "adresse": "12 rue Hassan II, Casablanca",
     "password": "MotDePasse123!",
 }
 
@@ -40,7 +43,9 @@ def test_connexion_et_profil(expediteur):
 
 
 def test_identifiants_incorrects(anonyme, expediteur):
-    faux_mdp = anonyme.post("/auth/login", data={"username": "sara.tazi@test.ma", "password": "faux"})
+    faux_mdp = anonyme.post(
+        "/auth/login", data={"username": "sara.tazi@test.ma", "password": "faux"}
+    )
     inconnu = anonyme.post("/auth/login", data={"username": "inconnu@test.ma", "password": "faux"})
     assert faux_mdp.status_code == inconnu.status_code == 401
     assert faux_mdp.json() == inconnu.json()
@@ -55,7 +60,9 @@ def test_profil_sans_token(anonyme):
 def test_token_falsifie(anonyme):
     faux = jwt.encode(
         {"sub": "1", "role": "GESTIONNAIRE", "exp": datetime.now(UTC) + timedelta(minutes=5)},
-        "k" * 40, algorithm=settings.jwt_algorithm)
+        "k" * 40,
+        algorithm=settings.jwt_algorithm,
+    )
     reponse = anonyme.get("/auth/me", headers={"Authorization": f"Bearer {faux}"})
     assert reponse.status_code == 401
 
@@ -63,7 +70,9 @@ def test_token_falsifie(anonyme):
 def test_token_expire(anonyme, expediteur):
     expire = jwt.encode(
         {"sub": "1", "role": "CLIENT_EXPEDITEUR", "exp": datetime.now(UTC) - timedelta(minutes=1)},
-        settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
     reponse = anonyme.get("/auth/me", headers={"Authorization": f"Bearer {expire}"})
     assert reponse.status_code == 401
 

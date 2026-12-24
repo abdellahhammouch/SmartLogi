@@ -12,20 +12,31 @@ from app.modules.colis.schemas import (
 
 def to_model(data: ColisCreate, id_client_expediteur: int) -> Colis:
     return Colis(
-        description=data.description, poids=data.poids, priorite=data.priorite,
+        description=data.description,
+        poids=data.poids,
+        priorite=data.priorite,
         ville_destination=data.ville_destination,
         id_client_expediteur=id_client_expediteur,
-        id_destinataire=data.id_destinataire, id_zone=data.id_zone,
+        id_destinataire=data.id_destinataire,
+        id_zone=data.id_zone,
     )
 
 
 def to_response(c: Colis) -> ColisResponse:
     return ColisResponse(
-        id=c.id, numero_suivi=c.numero_suivi, description=c.description, poids=c.poids,
-        statut=c.statut, priorite=c.priorite, ville_destination=c.ville_destination,
-        preuve_livraison=c.preuve_livraison, date_creation=c.date_creation,
-        id_client_expediteur=c.id_client_expediteur, id_destinataire=c.id_destinataire,
-        id_zone=c.id_zone, id_livreur=c.id_livreur,
+        id=c.id,
+        numero_suivi=c.numero_suivi,
+        description=c.description,
+        poids=c.poids,
+        statut=c.statut,
+        priorite=c.priorite,
+        ville_destination=c.ville_destination,
+        preuve_livraison=c.preuve_livraison,
+        date_creation=c.date_creation,
+        id_client_expediteur=c.id_client_expediteur,
+        id_destinataire=c.id_destinataire,
+        id_zone=c.id_zone,
+        id_livreur=c.id_livreur,
     )
 
 

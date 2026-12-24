@@ -44,6 +44,8 @@ def update_zone(zone_id: int, data: ZoneUpdate, service: ServiceDep) -> ZoneResp
     return mapper.to_response(service.update(zone_id, data))
 
 
-@router.delete("/{zone_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[gestionnaire_only])
+@router.delete(
+    "/{zone_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[gestionnaire_only]
+)
 def delete_zone(zone_id: int, service: ServiceDep) -> None:
     service.delete(zone_id)

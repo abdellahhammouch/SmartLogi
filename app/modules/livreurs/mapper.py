@@ -4,15 +4,22 @@ from app.modules.livreurs.schemas import LivreurCreate, LivreurResponse, Livreur
 
 def to_model(data: LivreurCreate) -> Livreur:
     return Livreur(
-        nom=data.nom, prenom=data.prenom, telephone=data.telephone,
-        vehicule=data.vehicule, id_zone=data.id_zone,
+        nom=data.nom,
+        prenom=data.prenom,
+        telephone=data.telephone,
+        vehicule=data.vehicule,
+        id_zone=data.id_zone,
     )
 
 
 def to_response(livreur: Livreur) -> LivreurResponse:
     return LivreurResponse(
-        id=livreur.id, nom=livreur.nom, prenom=livreur.prenom,
-        telephone=livreur.telephone, vehicule=livreur.vehicule, id_zone=livreur.id_zone,
+        id=livreur.id,
+        nom=livreur.nom,
+        prenom=livreur.prenom,
+        telephone=livreur.telephone,
+        vehicule=livreur.vehicule,
+        id_zone=livreur.id_zone,
     )
 
 

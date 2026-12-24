@@ -22,8 +22,10 @@ class ConflictError(AppError):
 class BusinessRuleError(AppError):
     status_code = 422
 
+
 class ExternalServiceError(AppError):
     status_code = 503
+
 
 class AuthenticationError(AppError):
     status_code = 401
@@ -31,6 +33,7 @@ class AuthenticationError(AppError):
 
 class ForbiddenError(AppError):
     status_code = 403
+
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
@@ -42,4 +45,6 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(IntegrityError)
     def handle_integrity_error(request: Request, exc: IntegrityError) -> JSONResponse:
-        return JSONResponse(status_code=409, content={"detail": "Conflit avec les données existantes"})
+        return JSONResponse(
+            status_code=409, content={"detail": "Conflit avec les données existantes"}
+        )

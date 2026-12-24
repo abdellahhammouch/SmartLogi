@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.pagination import Page, PageParams, page_params
-from app.modules.auth.dependencies import gestionnaire_only
 from app.modules.auth import mapper as auth_mapper
+from app.modules.auth.dependencies import gestionnaire_only, get_auth_service
 from app.modules.auth.schemas import CompteLivreurCreate, UtilisateurResponse
 from app.modules.auth.service import AuthService
 from app.modules.livreurs import mapper
@@ -21,10 +21,6 @@ def get_livreur_service(db: Annotated[Session, Depends(get_db)]) -> LivreurServi
 
 
 ServiceDep = Annotated[LivreurService, Depends(get_livreur_service)]
-
-
-def get_auth_service(db: Annotated[Session, Depends(get_db)]) -> AuthService:
-    return AuthService(db)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

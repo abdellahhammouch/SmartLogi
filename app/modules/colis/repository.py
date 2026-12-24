@@ -4,10 +4,8 @@ from sqlalchemy import Select, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.modules.colis.models import Colis, HistoriqueLivraison
-from app.modules.colis.statuts import StatutColis
 from app.modules.colis.recherche import ColisFilters, ColisSortBy, SortOrder
-from app.modules.colis.statuts import PrioriteColis
-
+from app.modules.colis.statuts import PrioriteColis, StatutColis
 
 PRIORITE_ORDRE = case(
     {PrioriteColis.BASSE: 1, PrioriteColis.NORMALE: 2, PrioriteColis.HAUTE: 3},
@@ -24,7 +22,6 @@ SORT_COLUMNS = {
 }
 
 
-
 class ColisRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -39,17 +36,6 @@ class ColisRepository:
 
     def get_by_numero_suivi(self, numero_suivi: str) -> Colis | None:
         return self.db.scalar(select(Colis).where(Colis.numero_suivi == numero_suivi))
-
-    def exists_for_client_and_destinataire(self, client_id: int, destinataire_id: int) -> bool:
-        stmt = (
-            select(Colis.id)
-            .where(
-                Colis.id_client_expediteur == client_id,
-                Colis.id_destinataire == destinataire_id,
-            )
-            .limit(1)
-        )
-        return self.db.scalar(stmt) is not None
 
     def delete(self, colis: Colis) -> None:
         self.db.delete(colis)
@@ -83,11 +69,13 @@ class ColisRepository:
 
     def _filter(self, stmt: Select, f: ColisFilters) -> Select:
         if f.q:
-            stmt = stmt.where(or_(
-                Colis.numero_suivi.icontains(f.q, autoescape=True),
-                Colis.description.icontains(f.q, autoescape=True),
-                Colis.ville_destination.icontains(f.q, autoescape=True),
-            ))
+            stmt = stmt.where(
+                or_(
+                    Colis.numero_suivi.icontains(f.q, autoescape=True),
+                    Colis.description.icontains(f.q, autoescape=True),
+                    Colis.ville_destination.icontains(f.q, autoescape=True),
+                )
+            )
         if f.statut is not None:
             stmt = stmt.where(Colis.statut == f.statut)
         if f.priorite is not None:

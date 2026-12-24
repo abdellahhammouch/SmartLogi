@@ -22,8 +22,13 @@ def test_colis_vers_reponse():
 
 def test_creation_vers_modele():
     data = ColisCreate(
-        description="Documents", poids=2, priorite="haute", ville_destination="Rabat",
-        id_destinataire=4, id_zone=2)
+        description="Documents",
+        poids=2,
+        priorite="haute",
+        ville_destination="Rabat",
+        id_destinataire=4,
+        id_zone=2,
+    )
     colis = colis_mapper.to_model(data, id_client_expediteur=9)
     assert (colis.id_client_expediteur, colis.id_destinataire, colis.id_zone) == (9, 4, 2)
     assert colis.priorite == PrioriteColis.HAUTE

@@ -1,9 +1,14 @@
 import pytest
 
 ROUTES = [
-    ("get", "/zones"), ("get", "/livreurs"), ("get", "/clients"),
-    ("get", "/destinataires"), ("get", "/colis"), ("get", "/colis/1"),
-    ("post", "/colis"), ("get", "/auth/me"),
+    ("get", "/zones"),
+    ("get", "/livreurs"),
+    ("get", "/clients"),
+    ("get", "/destinataires"),
+    ("get", "/colis"),
+    ("get", "/colis/1"),
+    ("post", "/colis"),
+    ("get", "/auth/me"),
 ]
 
 
@@ -29,12 +34,15 @@ def test_actions_de_gestion_interdites(expediteur, livreur_connecte, livreur, cr
     colis_id = creer_colis()["id"]
     for utilisateur in (expediteur, livreur_connecte):
         affecter = utilisateur.post(
-            f"/colis/{colis_id}/affectation", json={"id_livreur": livreur["id"]})
+            f"/colis/{colis_id}/affectation", json={"id_livreur": livreur["id"]}
+        )
         assert affecter.status_code == 403
         assert utilisateur.delete(f"/colis/{colis_id}").status_code == 403
         assert utilisateur.patch(f"/colis/{colis_id}", json={"description": "x"}).status_code == 403
-    assert expediteur.patch(
-        f"/colis/{colis_id}/statut", json={"statut": "collecte"}).status_code == 403
+    assert (
+        expediteur.patch(f"/colis/{colis_id}/statut", json={"statut": "collecte"}).status_code
+        == 403
+    )
     assert livreur_connecte.post("/colis", json={}).status_code == 403
 
 
@@ -56,19 +64,33 @@ def test_client_ne_lit_pas_le_colis_d_un_autre(nouvel_expediteur, creer_colis):
 def test_client_n_utilise_pas_le_destinataire_d_un_autre(nouvel_expediteur, destinataire, zone):
     autre = nouvel_expediteur("autre@test.ma", "0661000009")
     assert autre.get(f"/destinataires/{destinataire['id']}").status_code == 403
-    reponse = autre.post("/colis", json={
-        "description": "Documents", "poids": 1, "ville_destination": "Rabat",
-        "id_destinataire": destinataire["id"], "id_zone": zone["id"]})
+    reponse = autre.post(
+        "/colis",
+        json={
+            "description": "Documents",
+            "poids": 1,
+            "ville_destination": "Rabat",
+            "id_destinataire": destinataire["id"],
+            "id_zone": zone["id"],
+        },
+    )
     assert reponse.status_code == 403
 
 
 def test_client_ne_cree_pas_pour_un_autre(nouvel_expediteur, expediteur, destinataire, zone):
     autre = nouvel_expediteur("autre@test.ma", "0661000009")
     autre_id = autre.get("/auth/me").json()["id_client_expediteur"]
-    reponse = expediteur.post("/colis", json={
-        "description": "Documents", "poids": 1, "ville_destination": "Rabat",
-        "id_destinataire": destinataire["id"], "id_zone": zone["id"],
-        "id_client_expediteur": autre_id})
+    reponse = expediteur.post(
+        "/colis",
+        json={
+            "description": "Documents",
+            "poids": 1,
+            "ville_destination": "Rabat",
+            "id_destinataire": destinataire["id"],
+            "id_zone": zone["id"],
+            "id_client_expediteur": autre_id,
+        },
+    )
     assert reponse.status_code == 403
 
 
@@ -76,8 +98,10 @@ def test_livreur_ne_voit_que_ses_colis(gestionnaire, livreur_connecte, livreur, 
     colis_id = creer_colis()["id"]
     assert livreur_connecte.get("/colis").json()["total"] == 0
     assert livreur_connecte.get(f"/colis/{colis_id}").status_code == 403
-    assert livreur_connecte.patch(
-        f"/colis/{colis_id}/statut", json={"statut": "collecte"}).status_code == 403
+    assert (
+        livreur_connecte.patch(f"/colis/{colis_id}/statut", json={"statut": "collecte"}).status_code
+        == 403
+    )
     gestionnaire.post(f"/colis/{colis_id}/affectation", json={"id_livreur": livreur["id"]})
     assert livreur_connecte.get("/colis").json()["total"] == 1
     assert livreur_connecte.get(f"/colis/{colis_id}").status_code == 200

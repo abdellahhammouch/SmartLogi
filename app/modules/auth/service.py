@@ -9,12 +9,11 @@ from app.core.tokens import create_access_token
 from app.modules.auth.models import Utilisateur
 from app.modules.auth.repository import UtilisateurRepository
 from app.modules.auth.roles import RoleUtilisateur
+from app.modules.auth.schemas import CompteLivreurCreate, RegisterRequest
 from app.modules.clients import mapper as client_mapper
 from app.modules.clients.repository import ClientRepository
 from app.modules.clients.schemas import ClientCreate
-from app.modules.auth.schemas import CompteLivreurCreate, RegisterRequest
 from app.modules.livreurs.service import LivreurService
-
 
 logger = logging.getLogger(__name__)
 DUMMY_HASH = hash_password("mot-de-passe-factice")
@@ -32,12 +31,14 @@ class AuthService:
             raise ConflictError("Cet email est déjà utilisé")
         profil = ClientCreate(**data.model_dump(exclude={"password"}))
         client = self.clients.add(client_mapper.to_model(profil))
-        utilisateur = self.repository.add(Utilisateur(
-            email=data.email,
-            mot_de_passe_hash=hash_password(data.password),
-            role=RoleUtilisateur.CLIENT_EXPEDITEUR,
-            id_client_expediteur=client.id,
-        ))
+        utilisateur = self.repository.add(
+            Utilisateur(
+                email=data.email,
+                mot_de_passe_hash=hash_password(data.password),
+                role=RoleUtilisateur.CLIENT_EXPEDITEUR,
+                id_client_expediteur=client.id,
+            )
+        )
         self.db.commit()
         logger.info("Compte client créé : id=%s", utilisateur.id)
         return utilisateur
@@ -81,12 +82,14 @@ class AuthService:
             raise ConflictError("Ce livreur a déjà un compte")
         if self.repository.get_by_email(data.email):
             raise ConflictError("Cet email est déjà utilisé")
-        utilisateur = self.repository.add(Utilisateur(
-            email=data.email,
-            mot_de_passe_hash=hash_password(data.password),
-            role=RoleUtilisateur.LIVREUR,
-            id_livreur=livreur.id,
-        ))
+        utilisateur = self.repository.add(
+            Utilisateur(
+                email=data.email,
+                mot_de_passe_hash=hash_password(data.password),
+                role=RoleUtilisateur.LIVREUR,
+                id_livreur=livreur.id,
+            )
+        )
         self.db.commit()
         logger.info("Compte livreur créé : id=%s", utilisateur.id)
         return utilisateur
