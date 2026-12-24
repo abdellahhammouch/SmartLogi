@@ -31,7 +31,7 @@ Les points à arbitrer sont principalement une route `/health` publique supplém
 | Tests unitaires avant corrections | 91 passés. |
 | Tests d’intégration avant corrections | 53 passés; avertissement Starlette/httpx et avertissement de cache pytest. |
 | Couverture finale | 151 passés; total 98,96 %. Services : auth 97 %, chatbot 100 %, clients 100 %, colis 99 %, destinataires 100 %, livreurs 100 %, zones 98 %, service partagé 100 %. |
-| Ruff final | `ruff check app tests` passe; `ruff format --check app tests` indique 84 fichiers déjà formatés. |
+| Ruff final | `ruff check app tests` passe; `ruff format --check app tests` indique 84 fichiers déjà formatés. `ruff check alembic` relève 51 constats hérités et `ruff format --check alembic` indique 8 fichiers à formater; ils ont été laissés intacts pour respecter l’interdiction de modifier les migrations. |
 | mypy final | `Success: no issues found in 64 source files`. |
 | Bandit final | 0 problème, 1 611 lignes analysées. |
 | pip-audit | `pip-audit -r requirements.txt` : aucune vulnérabilité connue. |
