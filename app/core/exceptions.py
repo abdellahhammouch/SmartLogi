@@ -1,6 +1,10 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
+
+logger = logging.getLogger(__name__)
 
 
 class AppError(Exception):
@@ -45,6 +49,14 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(IntegrityError)
     def handle_integrity_error(request: Request, exc: IntegrityError) -> JSONResponse:
+        original = exc.orig
+        diagnostic = getattr(original, "diag", None)
+        constraint_name = getattr(diagnostic, "constraint_name", None) or "inconnue"
+        logger.warning(
+            "Erreur d'intégrité PostgreSQL : origine=%s contrainte=%s",
+            type(original).__name__,
+            constraint_name,
+        )
         return JSONResponse(
             status_code=409, content={"detail": "Conflit avec les données existantes"}
         )

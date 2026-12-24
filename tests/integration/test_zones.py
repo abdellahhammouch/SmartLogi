@@ -1,3 +1,8 @@
+import logging
+
+from app.modules.zones.service import ZoneService
+
+
 # test_zones.py
 def zone(**changes):
     return {"nom": "Casablanca Centre", "code_postal": "20000"} | changes
@@ -12,6 +17,22 @@ def test_creer_zone(gestionnaire):
 def test_code_postal_en_double(gestionnaire):
     gestionnaire.post("/zones", json=zone())
     assert gestionnaire.post("/zones", json=zone(nom="Autre")).status_code == 409
+
+
+def test_integrity_error_journalise_uniquement_origine_et_contrainte(
+    gestionnaire, caplog, monkeypatch
+):
+    gestionnaire.post("/zones", json=zone(code_postal="20100"))
+    monkeypatch.setattr(ZoneService, "_check_code_postal_free", lambda self, _: None)
+
+    with caplog.at_level(logging.WARNING, logger="app.core.exceptions"):
+        response = gestionnaire.post("/zones", json=zone(nom="Autre", code_postal="20100"))
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Conflit avec les données existantes"}
+    assert "UniqueViolation" in caplog.text
+    assert "zones_code_postal_key" in caplog.text
+    assert "20100" not in caplog.text
 
 
 def test_code_postal_invalide(gestionnaire):
