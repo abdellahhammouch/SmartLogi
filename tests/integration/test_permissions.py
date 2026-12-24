@@ -18,6 +18,35 @@ def test_401_sans_token(anonyme, methode, url):
     assert getattr(anonyme, methode)(url, **kwargs).status_code == 401
 
 
+def test_openapi_expose_uniquement_les_routes_publiques_autorisees(anonyme):
+    publiques = {
+        ("POST", "/auth/register"),
+        ("POST", "/auth/login"),
+        ("GET", "/public/colis/{identifiant}/statut"),
+        ("POST", "/chatbot/messages"),
+    }
+    response = anonyme.get("/openapi.json")
+    assert response.status_code == 200
+    schema = response.json()
+    operations_publiques = set()
+
+    for chemin, operations in schema["paths"].items():
+        for methode, operation in operations.items():
+            if methode.upper() not in {"GET", "POST", "PATCH", "PUT", "DELETE"}:
+                continue
+            cle = (methode.upper(), chemin)
+            securite = operation.get("security", [])
+            assert operation.get("summary"), cle
+            assert operation.get("description"), cle
+            if not securite:
+                operations_publiques.add(cle)
+            else:
+                assert any("OAuth2PasswordBearer" in schema for schema in securite), cle
+                assert "401" in operation["responses"], cle
+
+    assert operations_publiques == publiques
+
+
 def test_client_lit_les_zones_mais_ne_les_modifie_pas(expediteur):
     assert expediteur.get("/zones").status_code == 200
     reponse = expediteur.post("/zones", json={"nom": "X", "code_postal": "20000"})

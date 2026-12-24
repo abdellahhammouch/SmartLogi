@@ -4,6 +4,7 @@ from typing import Annotated
 
 from fastapi import Query
 
+from app.core.validation import IdQuery
 from app.modules.colis.statuts import PrioriteColis, StatutColis
 
 
@@ -37,10 +38,10 @@ def colis_filters(
     q: Annotated[str | None, Query(max_length=100)] = None,
     statut: StatutColis | None = None,
     priorite: PrioriteColis | None = None,
-    id_zone: int | None = None,
+    id_zone: IdQuery = None,
     ville: Annotated[str | None, Query(max_length=100)] = None,
-    id_livreur: int | None = None,
-    id_client_expediteur: int | None = None,
+    id_livreur: IdQuery = None,
+    id_client_expediteur: IdQuery = None,
     sort_by: ColisSortBy = ColisSortBy.DATE_CREATION,
     order: SortOrder = SortOrder.DESC,
 ) -> ColisFilters:
