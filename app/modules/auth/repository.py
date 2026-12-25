@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.modules.auth.models import Utilisateur
 from app.modules.auth.roles import RoleUtilisateur
 
+
 class UtilisateurRepository:
     def __init__(self, db: Session) -> None:
         self.db = db

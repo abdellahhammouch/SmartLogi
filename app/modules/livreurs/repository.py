@@ -21,7 +21,9 @@ class LivreurRepository:
     def get_by_telephone(self, telephone: str) -> Livreur | None:
         return self.db.scalar(select(Livreur).where(Livreur.telephone == telephone))
 
-    def get_all(self, offset: int, limit: int, q: str | None, id_zone: int | None) -> Sequence[Livreur]:
+    def get_all(
+        self, offset: int, limit: int, q: str | None, id_zone: int | None
+    ) -> Sequence[Livreur]:
         stmt = self._filter(select(Livreur), q, id_zone)
         return self.db.scalars(stmt.order_by(Livreur.id).offset(offset).limit(limit)).all()
 

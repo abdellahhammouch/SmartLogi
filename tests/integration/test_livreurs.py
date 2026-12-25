@@ -1,8 +1,11 @@
 # test_livreurs.py
 def corps(zone, **changes):
     return {
-        "nom": "Idrissi", "prenom": "Youssef", "telephone": "0698765432",
-        "vehicule": "Camionnette", "id_zone": zone["id"],
+        "nom": "Idrissi",
+        "prenom": "Youssef",
+        "telephone": "0698765432",
+        "vehicule": "Camionnette",
+        "id_zone": zone["id"],
     } | changes
 
 

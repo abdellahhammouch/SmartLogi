@@ -7,6 +7,20 @@ from app.shared.schemas import PersonneCreate
 
 
 class RegisterRequest(PersonneCreate):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "nom": "Tazi",
+                    "prenom": "Sara",
+                    "email": "sara@example.ma",
+                    "telephone": "0612345678",
+                    "adresse": "12 rue Hassan II, Casablanca",
+                    "password": "MotDePasse123!",  # nosec B105
+                }
+            ]
+        }
+    )
     password: str = Field(min_length=8, max_length=128)
 
 
@@ -22,7 +36,7 @@ class UtilisateurResponse(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
-    token_type: str = "bearer"
+    token_type: str = "bearer"  # noqa: S105
 
 
 class CompteLivreurCreate(BaseModel):

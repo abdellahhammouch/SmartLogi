@@ -4,13 +4,20 @@ from app.modules.destinataires.schemas import DestinataireCreate, DestinataireRe
 
 def to_model(data: DestinataireCreate) -> Destinataire:
     return Destinataire(
-        nom=data.nom, prenom=data.prenom, email=data.email,
-        telephone=data.telephone, adresse=data.adresse,
+        nom=data.nom,
+        prenom=data.prenom,
+        email=data.email,
+        telephone=data.telephone,
+        adresse=data.adresse,
     )
 
 
 def to_response(d: Destinataire) -> DestinataireResponse:
     return DestinataireResponse(
-        id=d.id, nom=d.nom, prenom=d.prenom, email=d.email,
-        telephone=d.telephone, adresse=d.adresse,
+        id=d.id,
+        nom=d.nom,
+        prenom=d.prenom,
+        email=d.email,
+        telephone=d.telephone,
+        adresse=d.adresse,
     )

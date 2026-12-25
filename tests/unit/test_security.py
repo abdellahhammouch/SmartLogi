@@ -43,7 +43,9 @@ def test_token_expire(monkeypatch):
 def test_token_signe_avec_une_autre_cle():
     faux = jwt.encode(
         {"sub": "1", "role": "GESTIONNAIRE", "exp": datetime.now(UTC) + timedelta(minutes=5)},
-        "k" * 40, algorithm=settings.jwt_algorithm)
+        "k" * 40,
+        algorithm=settings.jwt_algorithm,
+    )
     with pytest.raises(AuthenticationError):
         decode_access_token(faux)
 
@@ -59,14 +61,17 @@ def test_token_modifie_apres_signature():
 def test_token_sans_signature_refuse():
     sans_signature = jwt.encode(
         {"sub": "1", "role": "GESTIONNAIRE", "exp": datetime.now(UTC) + timedelta(minutes=5)},
-        None, algorithm="none")
+        None,
+        algorithm="none",
+    )
     with pytest.raises(AuthenticationError):
         decode_access_token(sans_signature)
 
 
 def test_token_sans_expiration_refuse():
     sans_exp = jwt.encode(
-        {"sub": "1", "role": "LIVREUR"}, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+        {"sub": "1", "role": "LIVREUR"}, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
+    )
     with pytest.raises(AuthenticationError):
         decode_access_token(sans_exp)
 

@@ -4,13 +4,20 @@ from app.modules.clients.schemas import ClientCreate, ClientResponse
 
 def to_model(data: ClientCreate) -> ClientExpediteur:
     return ClientExpediteur(
-        nom=data.nom, prenom=data.prenom, email=data.email,
-        telephone=data.telephone, adresse=data.adresse,
+        nom=data.nom,
+        prenom=data.prenom,
+        email=data.email,
+        telephone=data.telephone,
+        adresse=data.adresse,
     )
 
 
 def to_response(client: ClientExpediteur) -> ClientResponse:
     return ClientResponse(
-        id=client.id, nom=client.nom, prenom=client.prenom, email=client.email,
-        telephone=client.telephone, adresse=client.adresse,
+        id=client.id,
+        nom=client.nom,
+        prenom=client.prenom,
+        email=client.email,
+        telephone=client.telephone,
+        adresse=client.adresse,
     )

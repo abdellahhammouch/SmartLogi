@@ -11,8 +11,13 @@ from app.core.tokens import decode_access_token
 from app.modules.auth.models import Utilisateur
 from app.modules.auth.repository import UtilisateurRepository
 from app.modules.auth.roles import RoleUtilisateur
+from app.modules.auth.service import AuthService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+
+def get_auth_service(db: Annotated[Session, Depends(get_db)]) -> AuthService:
+    return AuthService(db)
 
 
 def get_current_user(

@@ -4,3 +4,9 @@ __pycache__/
 .venv/
 htmlcov/
 .coveragerc
+.coverage
+.audit-cache/
+.audit-tmp/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

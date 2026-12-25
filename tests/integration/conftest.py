@@ -77,9 +77,13 @@ def anonyme() -> TestClient:
 @pytest.fixture
 def gestionnaire() -> TestClient:
     with TestSession() as session:
-        session.add(Utilisateur(
-            email="gestionnaire@test.ma", mot_de_passe_hash=_HASH,
-            role=RoleUtilisateur.GESTIONNAIRE))
+        session.add(
+            Utilisateur(
+                email="gestionnaire@test.ma",
+                mot_de_passe_hash=_HASH,
+                role=RoleUtilisateur.GESTIONNAIRE,
+            )
+        )
         session.commit()
     return _connecter("gestionnaire@test.ma")
 
@@ -87,9 +91,17 @@ def gestionnaire() -> TestClient:
 @pytest.fixture
 def nouvel_expediteur():
     def _creer(email: str = "sara.tazi@test.ma", telephone: str = "0661000001") -> TestClient:
-        reponse = TestClient(app).post("/auth/register", json={
-            "nom": "Tazi", "prenom": "Sara", "email": email, "telephone": telephone,
-            "adresse": "12 rue Hassan II, Casablanca", "password": MOT_DE_PASSE})
+        reponse = TestClient(app).post(
+            "/auth/register",
+            json={
+                "nom": "Tazi",
+                "prenom": "Sara",
+                "email": email,
+                "telephone": telephone,
+                "adresse": "12 rue Hassan II, Casablanca",
+                "password": MOT_DE_PASSE,
+            },
+        )
         assert reponse.status_code == 201, reponse.text
         return _connecter(email)
 
@@ -115,9 +127,16 @@ def zone(gestionnaire) -> dict:
 
 @pytest.fixture
 def livreur(gestionnaire, zone) -> dict:
-    reponse = gestionnaire.post("/livreurs", json={
-        "nom": "Alami", "prenom": "Ahmed", "telephone": "0612345678",
-        "vehicule": "Moto", "id_zone": zone["id"]})
+    reponse = gestionnaire.post(
+        "/livreurs",
+        json={
+            "nom": "Alami",
+            "prenom": "Ahmed",
+            "telephone": "0612345678",
+            "vehicule": "Moto",
+            "id_zone": zone["id"],
+        },
+    )
     assert reponse.status_code == 201, reponse.text
     return reponse.json()
 
@@ -126,16 +145,24 @@ def livreur(gestionnaire, zone) -> dict:
 def livreur_connecte(gestionnaire, livreur) -> TestClient:
     reponse = gestionnaire.post(
         f"/livreurs/{livreur['id']}/compte",
-        json={"email": "ahmed@test.ma", "password": MOT_DE_PASSE})
+        json={"email": "ahmed@test.ma", "password": MOT_DE_PASSE},
+    )
     assert reponse.status_code == 201, reponse.text
     return _connecter("ahmed@test.ma")
 
 
 @pytest.fixture
 def destinataire(expediteur) -> dict:
-    reponse = expediteur.post("/destinataires", json={
-        "nom": "Benani", "prenom": "Omar", "email": "omar.benani@test.ma",
-        "telephone": "0661000002", "adresse": "5 avenue Mohammed V, Rabat"})
+    reponse = expediteur.post(
+        "/destinataires",
+        json={
+            "nom": "Benani",
+            "prenom": "Omar",
+            "email": "omar.benani@test.ma",
+            "telephone": "0661000002",
+            "adresse": "5 avenue Mohammed V, Rabat",
+        },
+    )
     assert reponse.status_code == 201, reponse.text
     return reponse.json()
 
@@ -144,9 +171,12 @@ def destinataire(expediteur) -> dict:
 def creer_colis(expediteur, destinataire, zone):
     def _creer(**changes) -> dict:
         payload = {
-            "description": "Documents", "poids": 1.5, "priorite": "normale",
+            "description": "Documents",
+            "poids": 1.5,
+            "priorite": "normale",
             "ville_destination": "Casablanca",
-            "id_destinataire": destinataire["id"], "id_zone": zone["id"],
+            "id_destinataire": destinataire["id"],
+            "id_zone": zone["id"],
         } | changes
         reponse = expediteur.post("/colis", json=payload)
         assert reponse.status_code == 201, reponse.text
